@@ -1,5 +1,8 @@
 # History
 
+## 10.0.0
+
+- 2026-11-14: ⚠️ upgraded to .NET 11. Note that Entity Framework Core related packages are not yet updated as we wait for the PostgreSQL provider to be released.
 - 2026-10-09:
   - fixed works/containers type filter: it matched the type's name (or, when matching any, compared the type entity with a string) rather than its ID, which is what clients send and what `Work.Type` holds, so filtering by type never matched.
   - fixed works/containers filter binding model, which lacked `DatationMin` and `DatationMax`: datation filters sent by clients were silently ignored.
