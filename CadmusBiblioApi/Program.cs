@@ -14,9 +14,9 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Scalar.AspNetCore;
 using Cadmus.Biblio.Api.Controllers;
 using Cadmus.Biblio.Core;
-using Cadmus.Biblio.Ef;
-using System.Globalization;
-using CadmusBiblioApi.Services;
+using Cadmus.Biblio.Seed;
+using Fusi.Api.DataServices.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace CadmusBiblioApi;
 
@@ -28,15 +28,32 @@ public static class Program
     private static void ConfigureAppServices(IServiceCollection services,
         IConfiguration config)
     {
-        services.AddTransient<IBiblioRepository>(_ =>
-        {
-            string cs = string.Format(
-                CultureInfo.InvariantCulture,
-                config.GetConnectionString("Biblio")!,
-                config.GetValue<string>("DatabaseNames:Biblio"));
+        // bibliographic services (see Fusi.Api.DataServices): repository,
+        // controllers, and the background initialization of the database
+        // (ConnectionStrings:Biblio, DatabaseNames:Biblio), which creates it
+        // when missing without blocking the startup; until it is ready, the
+        // bibliographic endpoints return 503. A new database gets
+        // Seed:EntityCount mock entities. This must precede
+        // AddControllersAsServices (see Main).
+        services.AddBiblioServices(config, options =>
+            options.DatabaseCreated = SeedMockEntities);
+    }
 
-            return new EfBiblioRepository(cs, "pgsql");
-        });
+    private static void SeedMockEntities(IServiceProvider provider)
+    {
+        int count = provider.GetRequiredService<IConfiguration>()
+            .GetValue<int>("Seed:EntityCount");
+        if (count <= 0) return;
+
+        Microsoft.Extensions.Logging.ILogger logger =
+            provider.GetRequiredService<ILoggerFactory>()
+            .CreateLogger(typeof(Program));
+        logger.LogInformation("Seeding {Count} mock entities...", count);
+        new BiblioSeeder(provider.GetRequiredService<IBiblioRepository>())
+        {
+            Logger = logger
+        }.Seed(count);
+        logger.LogInformation("Mock entities seeded");
     }
 
     /// <summary>
@@ -61,9 +78,9 @@ public static class Program
 
             builder.Services.AddOpenApi();
 
-            // controllers from Cadmus.Api.Controllers
+            // controllers: the bibliographic ones are added by
+            // AddBiblioServices (see ConfigureAppServices)
             builder.Services.AddControllers()
-                .AddApplicationPart(typeof(AuthorController).Assembly)
                 .AddControllersAsServices();
 
             WebApplication app = builder.Build();
@@ -120,11 +137,13 @@ public static class Program
             // seed auth database (via Services/HostAuthSeedExtensions)
             await app.SeedAuthAsync();
 
-            // seed biblio database (via Services/HostSeedExtension)
-            await app.SeedBiblioAsync();
-
             // map controllers and Scalar API
             app.MapControllers();
+            // health checks: all (/health), and data services only (/health/data)
+            app.MapHealthChecks("/health");
+            app.MapDataServicesHealthChecks();
+            // status of the data services (api/data-services/status)
+            app.MapDataServicesStatus();
             app.MapOpenApi();
             app.MapScalarApiReference();
 

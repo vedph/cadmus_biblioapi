@@ -1,4 +1,5 @@
-﻿using Cadmus.Biblio.Core;
+﻿using Fusi.Api.DataServices.Mvc;
+using Cadmus.Biblio.Core;
 using Fusi.Tools.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +12,7 @@ namespace Cadmus.Biblio.Api.Controllers;
 /// </summary>
 /// <seealso cref="Controller" />
 [Authorize]
+[RequireDataReady<BiblioStatus>]
 [ApiController]
 public sealed class ContainerController : Controller
 {

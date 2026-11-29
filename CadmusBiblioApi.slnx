@@ -13,6 +13,7 @@
   <Project Path="Cadmus.Biblio.Api.Controllers/Cadmus.Biblio.Api.Controllers.csproj" />
   <Project Path="Cadmus.Biblio.Core.Test/Cadmus.Biblio.Core.Test.csproj" />
   <Project Path="Cadmus.Biblio.Core/Cadmus.Biblio.Core.csproj" />
+  <Project Path="Cadmus.Biblio.Api.Controllers.Test/Cadmus.Biblio.Api.Controllers.Test.csproj" />
   <Project Path="Cadmus.Biblio.Ef.Test/Cadmus.Biblio.Ef.Test.csproj" />
   <Project Path="Cadmus.Biblio.Ef/Cadmus.Biblio.Ef.csproj" />
   <Project Path="Cadmus.Biblio.Seed/Cadmus.Biblio.Seed.csproj" />

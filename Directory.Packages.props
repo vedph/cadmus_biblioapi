@@ -4,10 +4,12 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Unified version for all packages -->
-    <PackageVersion Include="Cadmus.Biblio.Api.Controllers" Version="10.0.0" />
-    <PackageVersion Include="Cadmus.Biblio.Core" Version="10.0.0" />
-    <PackageVersion Include="Cadmus.Biblio.Ef" Version="10.0.0" />
-    <PackageVersion Include="Cadmus.Biblio.Seed" Version="10.0.0" />
+    <PackageVersion Include="Cadmus.Biblio.Api.Controllers" Version="10.1.0" />
+    <PackageVersion Include="Cadmus.Biblio.Core" Version="10.1.0" />
+    <PackageVersion Include="Cadmus.Biblio.Ef" Version="10.1.0" />
+    <PackageVersion Include="Cadmus.Biblio.Seed" Version="10.1.0" />
+    <PackageVersion Include="Fusi.Api.DataServices.Mvc" Version="0.2.0" />
+    <PackageVersion Include="Fusi.Api.DataServices.PgSql" Version="0.2.0" />
     <!-- External dependencies for all packages -->
     <PackageVersion Include="Bogus" Version="35.6.5" />
     <PackageVersion Include="Cadmus.Api.Config" Version="18.0.0" />
@@ -31,7 +33,6 @@
     <PackageVersion Include="Microsoft.Extensions.FileProviders.Physical" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
@@ -46,7 +47,6 @@
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
     <PackageVersion Include="Serilog.Sinks.MongoDB" Version="8.0.0" />
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
-    <PackageVersion Include="xunit" Version="2.9.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
   </ItemGroup>
 </Project>

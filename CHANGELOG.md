@@ -1,5 +1,14 @@
 # History
 
+## 10.1.0
+
+- 2026-11-29: bibliographic database aligned to the shared data services architecture (`Fusi.Api.DataServices` 0.2.0):
+  - new `AddBiblioServices` (`Cadmus.Biblio.Api.Controllers`, also from configuration), registering the repository, the controllers, and the data service (`BiblioStatus`, `BiblioDbSeeder` in `Cadmus.Biblio.Ef`, derived from `PgSqlDumpSeeder` in `Fusi.Api.DataServices.PgSql`), so that the bibliographic API can be integrated into other APIs. Its controllers return 503 until the database is ready.
+  - API: the database is created in the background, so that the API starts at once; a new database gets `Seed:EntityCount` mock entities, as before. Connection errors are retried. New endpoints `api/data-services/status`, `health`, `health/data`. An existing empty database just gets the schema, and a database containing tables not belonging to the bibliography is never changed.
+  - fix: the seeding ran an async lambda in a synchronous Polly policy, so that it was not awaited: its errors were neither retried nor reported to the host, and the API could start serving before the database was created.
+  - Docker: removed `SEED__DELAY`, which was never read (the setting was `Seed:BiblioDelay`), and no longer required.
+  - ⚠️ test projects migrated to xUnit v3 with the Microsoft Testing Platform runner (`global.json`); new test project `Cadmus.Biblio.Api.Controllers.Test`.
+
 ## 10.0.0
 
 - 2026-11-14: ⚠️ upgraded to .NET 11. Note that Entity Framework Core related packages are not yet updated as we wait for the PostgreSQL provider to be released.

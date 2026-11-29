@@ -17,7 +17,7 @@
 ```bash
 docker buildx create --use
 
-docker buildx build . --platform linux/amd64,linux/arm64,windows/amd64,windows/arm64 -t vedph2020/cadmus-biblio-api:8.1.1 -t vedph2020/cadmus-biblio-api:latest --push
+docker buildx build . --platform linux/amd64,linux/arm64,windows/amd64,windows/arm64 -t vedph2020/cadmus-biblio-api:10.1.0 -t vedph2020/cadmus-biblio-api:latest --push
 ```
 
 (replace with the current version).
@@ -134,10 +134,14 @@ To fill only a subset of the tables, use the `-e` option with a string including
 - `C`=containers
 - `W`=works
 
-In the **API**, these environment variables are used for seeding:
+In the **API**, the bibliographic database is a data service (see `Fusi.Api.DataServices`), initialized in the background so that the API starts listening at once:
 
-- `SEED__BIBLIODELAY`: delay (in seconds) before starting the seeding process; default is 0.
-- `SEED__ENTITYCOUNT`: the count of entities to seed; default is 100.
+- if the database (`DatabaseNames:Biblio` in the `ConnectionStrings:Biblio` template) does not exist, it is created with its schema (an existing empty database, like the one created by the PostgreSQL container from `POSTGRES_DB`, just gets the schema), and then seeded with `Seed:EntityCount` mock entities (env `SEED__ENTITYCOUNT`; 0=none). Mock entities are never added to an existing database.
+- an existing database is never changed, and a database containing tables not belonging to the bibliography is never touched.
+- until the database is ready, the bibliographic endpoints return 503. These endpoints are always available: `api/data-services/status` (the status of the database), `health` and `health/data` (503 unless the database is ready).
+- connection errors (e.g. the database container not yet accepting connections) are retried, so no delay is usually required. The legacy `Seed:BiblioDelay` (env `SEED__BIBLIODELAY`) still delays the initialization, unless the new `Biblio:InitializationDelaySeconds` is set. Other options in the `Biblio` section: `EnableAutoInitialization` (default true), `InitializationRetryCount` (10), `StopOnInitializationFailure` (true).
+
+To integrate the bibliographic API into another API, call `services.AddBiblioServices(config)` (from `Cadmus.Biblio.Api.Controllers`): it registers the repository, the controllers, and the data service. If the host calls `AddControllersAsServices`, call it before that.
 
 ## Adding Bibliography
 

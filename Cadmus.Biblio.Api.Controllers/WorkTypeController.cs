@@ -1,4 +1,5 @@
-﻿using Cadmus.Biblio.Core;
+﻿using Fusi.Api.DataServices.Mvc;
+using Cadmus.Biblio.Core;
 using Fusi.Tools.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,6 +10,7 @@ namespace Cadmus.Biblio.Api.Controllers;
 /// Work type controller.
 /// </summary>
 [Authorize]
+[RequireDataReady<BiblioStatus>]
 [ApiController]
 public sealed class WorkTypeController : Controller
 {
